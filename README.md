@@ -1,2 +1,3 @@
 # Glotnit
-A multi-language/framework project initializer written in Go
+
+Spend less time worrying about your

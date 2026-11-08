@@ -26,8 +26,14 @@ go.work
 go.work.sum
 
 # env file
+.envrc
+.direnv/
 .env
 
 # Editor/IDE
 # .idea/
-# .vscode/
+.vscode/
+
+# Misc
+TODO.md
+testing/

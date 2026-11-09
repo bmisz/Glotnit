@@ -5,30 +5,53 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 )
 
-
-
-func configPath() (string, error) {
+func configDirPath() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return "", fmt.Errorf("Error: %w", err)
 	}
 	return dir, nil
 }
+func configFilePath() (string, error){
+	dir, err := configDirPath()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "glotnit", "config.json"), nil
+}
 
 func getConfig() (*Config, error) {
-	path, err := configPath()
+	path, err := configDirPath()
 	if err != nil {
 		return nil, fmt.Errorf("Error: %w", err)
 	}
-	data, err := os.ReadFile(path)
+	configFile := filepath.Join(path, "glotnit", "config.json")
+	data, err := os.ReadFile(configFile)
 	if errors.Is(err, os.ErrNotExist) {
+		defaultConfig := Config{
+			Templates: []Template{},
+			Settings: Settings{
+				Nix: false,
+			},
+		}
+		b, err := json.MarshalIndent(defaultConfig, "", "\t")
+		if err != nil {
+			return nil, err
+		}
+		glotnitConfigDir := filepath.Join(path, "glotnit")
+		if err := os.MkdirAll(glotnitConfigDir, 0o755); err != nil {
+			return nil, err
+		}
+		if err := os.WriteFile(filepath.Join(glotnitConfigDir, "config.json"), b, 0o644); err != nil {
+			return nil, err
+		}
 
-		return nil, nil
-	} else if err != nil {
-		return nil, err
+		return &defaultConfig, nil
 	}
+
 	var cfg Config
 	if len(data) > 0 {
 		if err := json.Unmarshal(data, &cfg); err != nil {

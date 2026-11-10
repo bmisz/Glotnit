@@ -23,8 +23,9 @@ func templateExists(newName string, cfg *Config) bool {
 // generateCmd represents the generate command
 var generateCmd = &cobra.Command{
 	Use:   "generate [folderpath] [name]",
-	Short: "Generates a template.",
-	Long:  ``,
+	Short: "Generates a new template.",
+	Long: `Generates a new template from a preexisting folder.
+(See [docsurl] for usage examples.)`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		initCmd, err := cmd.Flags().GetString("init-command")
 		if err != nil {
@@ -89,14 +90,17 @@ var generateCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("Error: %w", err)
 		}
+
 		cfg.Templates = append(cfg.Templates, newTemplate)
 		if err != nil {
 			return fmt.Errorf("Error: %w", err)
 		}
+
 		b, err := json.MarshalIndent(cfg, "", "\t")
 		if err := os.WriteFile(configPath, b, 0o644); err != nil {
 			return err
 		}
+
 		color.RGB(115, 201, 115).Println("Template successfully written to config!")
 		return nil
 	},
@@ -105,14 +109,4 @@ var generateCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(generateCmd)
 	generateCmd.Flags().StringP("init-command", "i", "", "Adds an initializer command to generated template")
-
-	// Here you will define your flags and configuration settings.
-
-	// Cobra supports Persistent Flags which will work for this command
-	// and all subcommands, e.g.:
-	// generateCmd.PersistentFlags().String("foo", "", "A help for foo")
-
-	// Cobra supports local flags which will only run when this command
-	// is called directly, e.g.:
-	// generateCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }

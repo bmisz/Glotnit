@@ -6,13 +6,14 @@ type Settings struct {
 
 type Files struct {
 	Directories map[string]map[string]string
-	RootFiles map[string]string
+	RootFiles   map[string]string
 }
 
 type Template struct {
-	Name        string   `json:"name"`
-	Description string   `json:"desc"`
-	Files       Files `json:"files"`
+	Name        string `json:"name"`
+	Description string `json:"desc"`
+	InitCmd     string `json:"init_cmd"`
+	Files       Files  `json:"files"`
 }
 
 type Config struct {

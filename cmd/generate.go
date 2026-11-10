@@ -1,6 +1,3 @@
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-*/
 package cmd
 
 import (
@@ -29,6 +26,10 @@ var generateCmd = &cobra.Command{
 	Short: "Generates a template.",
 	Long:  ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		initCmd, err := cmd.Flags().GetString("init-command")
+		if err != nil {
+			return fmt.Errorf("Error: %w", err)
+		}
 		folderpath := args[0]
 		templateName := args[1]
 		configPath, err := configFilePath()
@@ -52,6 +53,7 @@ var generateCmd = &cobra.Command{
 				Directories: make(map[string]map[string]string),
 				RootFiles:   make(map[string]string),
 			},
+			InitCmd: initCmd,
 		}
 
 		err = filepath.WalkDir(folderpath, func(path string, d fs.DirEntry, err error) error {
@@ -102,6 +104,7 @@ var generateCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(generateCmd)
+	generateCmd.Flags().StringP("init-command", "i", "", "Adds an initializer command to generated template")
 
 	// Here you will define your flags and configuration settings.
 

@@ -10,8 +10,18 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 )
+
+func templateExists(newName string, cfg *Config) bool {
+	for _, template := range cfg.Templates {
+		if template.Name == newName {
+			return true
+		}
+	}
+	return false
+}
 
 // generateCmd represents the generate command
 var generateCmd = &cobra.Command{
@@ -19,6 +29,8 @@ var generateCmd = &cobra.Command{
 	Short: "Generates a template.",
 	Long:  ``,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		folderpath := args[0]
+		templateName := args[1]
 		configPath, err := configFilePath()
 		if err != nil {
 			return fmt.Errorf("Error: %w", err)
@@ -28,7 +40,12 @@ var generateCmd = &cobra.Command{
 			return fmt.Errorf("Error: %w", err)
 		}
 
-		folderpath := args[0]
+		if templateExists(templateName, cfg) {
+			color.RGB(145, 152, 161).Println("Template not created.")
+			color.Red("A template with this name already exists!")
+			return nil
+		}
+
 		newTemplate := Template{
 			Name: args[1],
 			Files: Files{
@@ -42,6 +59,7 @@ var generateCmd = &cobra.Command{
 				return fmt.Errorf("Error: %w", err)
 			}
 			if d.IsDir() {
+				//No need to keep going or do any login WalkDir auto walks into subdirectories
 				return nil
 			}
 
@@ -58,10 +76,17 @@ var generateCmd = &cobra.Command{
 			dir := filepath.ToSlash(filepath.Dir(rel))
 			if dir == "." {
 				newTemplate.Files.RootFiles[d.Name()] = string(b)
+			} else {
+				if newTemplate.Files.Directories[dir] == nil {
+					newTemplate.Files.Directories[dir] = make(map[string]string)
+				}
+				newTemplate.Files.Directories[dir][d.Name()] = string(b)
 			}
-
 			return nil
 		})
+		if err != nil {
+			return fmt.Errorf("Error: %w", err)
+		}
 		cfg.Templates = append(cfg.Templates, newTemplate)
 		if err != nil {
 			return fmt.Errorf("Error: %w", err)
@@ -70,6 +95,7 @@ var generateCmd = &cobra.Command{
 		if err := os.WriteFile(configPath, b, 0o644); err != nil {
 			return err
 		}
+		color.RGB(115, 201, 115).Println("Template successfully written to config!")
 		return nil
 	},
 }

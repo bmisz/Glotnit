@@ -20,7 +20,6 @@ func templateExists(newName string, cfg *Config) bool {
 	return false
 }
 
-// generateCmd represents the generate command
 var generateCmd = &cobra.Command{
 	Use:   "generate [folderpath] [name]",
 	Short: "Generates a new template.",
@@ -29,22 +28,22 @@ var generateCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		initCmd, err := cmd.Flags().GetString("init-command")
 		if err != nil {
-			return fmt.Errorf("Error: %w", err)
+			return fmt.Errorf("%w", err)
 		}
 		folderpath := args[0]
 		templateName := args[1]
 		configPath, err := configFilePath()
 		if err != nil {
-			return fmt.Errorf("Error: %w", err)
+			return fmt.Errorf("%w", err)
 		}
 		cfg, err := getConfig()
 		if err != nil {
-			return fmt.Errorf("Error: %w", err)
+			return fmt.Errorf("%w", err)
 		}
 
 		if templateExists(templateName, cfg) {
-			color.RGB(145, 152, 161).Println("Template not created.")
-			color.Red("A template with this name already exists!")
+			Note.Println("Template not created.")
+			Failure.Println("A template with this name already exists!")
 			return nil
 		}
 
@@ -57,9 +56,10 @@ var generateCmd = &cobra.Command{
 			InitCmd: initCmd,
 		}
 
+		// Walks through each file in the directory user provided
 		err = filepath.WalkDir(folderpath, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
-				return fmt.Errorf("Error: %w", err)
+				return fmt.Errorf("%w", err)
 			}
 			if d.IsDir() {
 				//No need to keep going or do any login WalkDir auto walks into subdirectories
@@ -68,12 +68,12 @@ var generateCmd = &cobra.Command{
 
 			content, err := os.ReadFile(path)
 			if err != nil {
-				return fmt.Errorf("Error: %w", err)
+				return fmt.Errorf("%w", err)
 			}
 
 			rel, err := filepath.Rel(folderpath, path)
 			if err != nil {
-				return fmt.Errorf("Error: %w", err)
+				return fmt.Errorf("%w", err)
 			}
 			b, err := json.Marshal(string(content))
 			dir := filepath.ToSlash(filepath.Dir(rel))
@@ -88,12 +88,12 @@ var generateCmd = &cobra.Command{
 			return nil
 		})
 		if err != nil {
-			return fmt.Errorf("Error: %w", err)
+			return fmt.Errorf("%w", err)
 		}
 
 		cfg.Templates = append(cfg.Templates, newTemplate)
 		if err != nil {
-			return fmt.Errorf("Error: %w", err)
+			return fmt.Errorf("%w", err)
 		}
 
 		b, err := json.MarshalIndent(cfg, "", "\t")

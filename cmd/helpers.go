@@ -6,16 +6,17 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 )
 
 func configDirPath() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
-		return "", fmt.Errorf("Error: %w", err)
+		return "", fmt.Errorf("%w", err)
 	}
 	return dir, nil
 }
-func configFilePath() (string, error){
+func configFilePath() (string, error) {
 	dir, err := configDirPath()
 	if err != nil {
 		return "", err
@@ -26,7 +27,7 @@ func configFilePath() (string, error){
 func getConfig() (*Config, error) {
 	path, err := configDirPath()
 	if err != nil {
-		return nil, fmt.Errorf("Error: %w", err)
+		return nil, fmt.Errorf("%w", err)
 	}
 	configFile := filepath.Join(path, "glotnit", "config.json")
 	data, err := os.ReadFile(configFile)
@@ -59,4 +60,12 @@ func getConfig() (*Config, error) {
 		}
 	}
 	return &cfg, nil
+}
+
+func formatFileString(raw string) ([]byte, error) {
+	s, err := strconv.Unquote(raw)
+	if err != nil {
+		return nil, fmt.Errorf("%w", err)
+	}
+	return []byte(s), nil
 }

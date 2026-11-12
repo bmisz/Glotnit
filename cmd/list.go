@@ -20,6 +20,9 @@ var listCmd = &cobra.Command{
 		Heading.Println("Stored Templates:")
 		for _, template := range cfg.Templates {
 			ListItem.Printf("  - %s\n", template.Name)
+			if template.Description != "" {
+				ListItem.Printf("\t%s\n", template.Description)
+			}
 		}
 		showSettings, err := cmd.Flags().GetBool("settings")
 		if err != nil {

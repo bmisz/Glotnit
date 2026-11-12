@@ -13,7 +13,7 @@ var deleteCmd = &cobra.Command{
 	Use:   "delete [template]",
 	Short: "Deletes a template from your config.",
 	Long: `Deletes a template from your config.
-	See [docsur] for usage examples.`,
+	See [docsurl] for usage examples.`,
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := getConfig()
@@ -21,6 +21,22 @@ var deleteCmd = &cobra.Command{
 
 		if err != nil {
 			return fmt.Errorf("%w", err)
+		}
+
+		count := 0
+		for _, template := range cfg.Templates {
+			if template.Name == name {
+				count++
+			}
+		}
+
+		if count > 1 {
+			Failure.Printf("Somehow you have two templates with the name \"%s\". This shouldn't be possible. You may have to check your\nconfig and manually edit it to fix this. :(", name)
+			return nil
+		}
+
+		if count == 0 {
+			Failure.Printf("Could not find template with name \"%s\" to delete.\n", name)
 		}
 
 		for i, template := range cfg.Templates {
@@ -44,7 +60,7 @@ var deleteCmd = &cobra.Command{
 				return nil
 			}
 		}
-		Failure.Printf("Could not find template with name \"%s\" to delete.\n", name)
+		
 		return nil
 
 	},

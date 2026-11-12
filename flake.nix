@@ -15,6 +15,7 @@
           goreleaser
           cobra-cli
         ];
+        hardeningDisable = [ "fortify" ];
       };
     }) nixpkgs.legacyPackages;
   };

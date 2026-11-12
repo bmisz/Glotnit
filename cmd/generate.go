@@ -25,6 +25,7 @@ var generateCmd = &cobra.Command{
 	Short: "Generates a new template.",
 	Long: `Generates a new template from a preexisting folder.
 (See [docsurl] for usage examples.)`,
+	Args: cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		initCmd, err := cmd.Flags().GetString("init-command")
 		if err != nil {

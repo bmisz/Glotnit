@@ -5,8 +5,10 @@ import "github.com/fatih/color"
 var (
 	Note = color.RGB(145, 152, 161)
 	Success = color.RGB(115, 201, 115)
-	Failure = color.RGB(150, 21, 38)
+	Failure = color.RGB(170, 21, 38)
 	Info = color.RGB(62, 62, 189)
+	Heading = color.RGB(42, 150, 184).Add(color.Bold)
+	ListItem = color.RGB(255, 255, 255)
 )
 
 type Settings struct {

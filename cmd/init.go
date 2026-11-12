@@ -33,6 +33,7 @@ var initCmd = &cobra.Command{
 	Short: "Loads a template into current directory.",
 	Long: `Loads a template into current directory.
 	(See [docsurl] for usage examples.`,
+	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := getConfig()
 		if err != nil {

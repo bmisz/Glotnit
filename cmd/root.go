@@ -16,7 +16,7 @@ var rootCmd = &cobra.Command{
 It is meant to quickly speed up the process of starting projects,
 as well as to help not need to memorize so many different init
 commands from other programs. Glotnit just wraps those init
-comands for you.
+commands for you.
 
 See usage examples and docs at [docsurl].`,
 	// Uncomment the following line if your bare application

@@ -21,6 +21,15 @@ var listCmd = &cobra.Command{
 		for _, template := range cfg.Templates {
 			ListItem.Printf("  - %s\n", template.Name)
 		}
+		showSettings, err := cmd.Flags().GetBool("settings")
+		if err != nil {
+			return fmt.Errorf("%w", err)
+		}
+
+		if showSettings {
+			Heading.Println("\nSettings: ")
+			ListItem.Printf("%+v\n", cfg.Settings)
+		}
 		Info.Println("\nFind more templates on \"github.com/bmisz/glotnit/templates\"!")
 		Note.Println("or")
 		Info.Println("Generate your own with generate command! (glotnit generate -h)")
@@ -30,4 +39,5 @@ var listCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(listCmd)
+	listCmd.Flags().BoolP("settings", "s", false, "Lists current settings as well as templates.")
 }

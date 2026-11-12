@@ -48,13 +48,18 @@ var generateCmd = &cobra.Command{
 			return nil
 		}
 
+		description, err := cmd.Flags().GetString("description")
+		if err != nil {
+			return fmt.Errorf("%w", err)
+		}
 		newTemplate := Template{
 			Name: args[1],
+			Description: description,
 			Files: Files{
 				Directories: make(map[string]map[string]string),
 				RootFiles:   make(map[string]string),
 			},
-			InitCmd: initCmd,
+			InitCmd:     initCmd,
 		}
 
 		// Walks through each file in the directory user provided
@@ -113,4 +118,5 @@ var generateCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(generateCmd)
 	generateCmd.Flags().StringP("init-command", "i", "", "Adds an initializer command to generated template")
+	generateCmd.Flags().StringP("description", "d", "", "Adds a description to your template.")
 }

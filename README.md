@@ -10,6 +10,7 @@ Have your personal scaffolding ready in seconds.
     * [Mac](#macos)
     * [Linux](#linux)
         * [NixOS](#nixos)
+   * [Build from source](#build-from-source)
 * [Usage](#usage)
 * [Philosophy](#philosophy-and-background)
     * [Background](#background)

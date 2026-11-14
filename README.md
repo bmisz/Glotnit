@@ -1,4 +1,5 @@
 # Glotnit
+<img width="200" height="200" alt="logo" src="https://github.com/user-attachments/assets/32cf8490-12b1-4886-b5be-16e9c761ca3e" />
 
 Have your personal scaffolding ready in seconds.
 

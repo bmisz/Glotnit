@@ -15,11 +15,11 @@ hero:
       link: /api-examples
 
 features:
-  - title: Feature A
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  - title: Feature B
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  - title: Feature C
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
+  - title: Customizable
+    details: Customize any template down to a single line or character.
+  - title: Fast
+    details: Get started on a project in seconds.
+  - title: Uniform
+    details: the run command always does what you expect, regardless of framework or language.
 ---
 

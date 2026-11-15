@@ -3,6 +3,9 @@ import { defineConfig } from 'vitepress'
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "Glotnit",
+  head: [
+    ['link', { rel: 'icon', href: '/favicon.ico' }]
+  ],
   description: "Documentation for Glotnit",
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
@@ -22,7 +25,7 @@ export default defineConfig({
     ],
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/vuejs/vitepress' }
+      { icon: 'github', link: 'https://github.com/bmisz/glotnit' }
     ]
   }
 })

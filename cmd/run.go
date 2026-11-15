@@ -24,12 +24,16 @@ var addCmd = &cobra.Command{
 		}
 
 		command := args[0]
+		if command == "" {
+			Failure.Println("You cannot have an empty run command.")
+		}
 
 		if cfg.RunnerMap == nil {
 			cfg.RunnerMap = make(map[string]string)
 		}
 
 		cfg.RunnerMap[wd] = command
+		
 
 		b, err := json.MarshalIndent(cfg, "", "\t")
 		if err != nil {
@@ -44,6 +48,37 @@ var addCmd = &cobra.Command{
 		if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
 			return fmt.Errorf("%w", err)
 		}
+
+		return nil
+	},
+}
+
+var printCmd = &cobra.Command{
+	Use: "print",
+	Short: "Prints the stored run command.",
+	RunE: func(cmd *cobra.Command, args []string) error {
+		cfg, err := getConfig()
+		if err != nil {
+			return fmt.Errorf("%w", err)
+		}
+
+		if cfg.RunnerMap == nil {
+			Failure.Println("There is no run command saved for this working directory.")
+			return nil
+		}
+
+		wd, err := os.Getwd()
+		if err != nil {
+			return fmt.Errorf("%w", err)
+		}
+
+		command, ok := cfg.RunnerMap[wd]
+		if ok == false {
+			Failure.Println("There is no run command saved for this working directory.\nRun glotnit run add \"command\" to save one.")
+			return nil
+		}
+		
+		Info.Printf("Stored run command: \"%s\"\n", command)
 
 		return nil
 	},
@@ -65,5 +100,5 @@ exist it will try to infer the run command from lock files.
 
 func init() {
 	rootCmd.AddCommand(runCmd)
-	runCmd.AddCommand(addCmd)
+	runCmd.AddCommand(addCmd, printCmd)
 }

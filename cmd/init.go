@@ -151,7 +151,7 @@ var initCmd = &cobra.Command{
 		c.Stderr = os.Stderr
 
 		if err := c.Run(); err != nil {
-			return fmt.Errorf("%w: May be from the init command.", err)
+			return fmt.Errorf("%w: May be from the init command:", err)
 		}
 		return nil
 	},

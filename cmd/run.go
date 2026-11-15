@@ -1,8 +1,6 @@
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/spf13/cobra"
 )
 
@@ -15,8 +13,9 @@ from lock files.
 	It is advised that you see [docsurl] before using this command. Although,
 	it wont mess up your code so no risk is incurred by attempting to use it
 	when you don't know how.`,
-	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("run called")
+	RunE: func(cmd *cobra.Command, args []string) error {
+
+		return nil
 	},
 }
 

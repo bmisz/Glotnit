@@ -37,6 +37,7 @@ func getConfig() (*Config, error) {
 			Settings: Settings{
 				Nix: false,
 			},
+			RunnerMap: make(map[string]string),
 		}
 		b, err := json.MarshalIndent(defaultConfig, "", "\t")
 		if err != nil {

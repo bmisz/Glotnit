@@ -5,7 +5,9 @@ layout: home
 hero:
   name: "Glotnit"
   text: "Documentation for Glotnit"
-  tagline: My great project tagline
+  tagline: Template based project initializer.
+  image:
+    src: /logo.png
   actions:
     - theme: brand
       text: Markdown Examples

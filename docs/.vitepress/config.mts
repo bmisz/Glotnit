@@ -4,7 +4,7 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   title: "Glotnit",
   head: [
-    ['link', { rel: 'icon', href: '/favicon.ico' }]
+    ['link', { rel: 'icon', type: 'image/png', href: '/favicon.png' }]
   ],
   description: "Documentation for Glotnit",
   themeConfig: {

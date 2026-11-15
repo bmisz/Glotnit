@@ -14,6 +14,8 @@
           delve
           goreleaser
           cobra-cli
+          nodejs_26
+          pnpm
         ];
         hardeningDisable = [ "fortify" ];
       };

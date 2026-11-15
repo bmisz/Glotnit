@@ -9,15 +9,15 @@ import (
 	"strconv"
 )
 
-func configDirPath() (string, error) {
+func getConfigDirPath() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return "", fmt.Errorf("%w", err)
 	}
 	return dir, nil
 }
-func configFilePath() (string, error) {
-	dir, err := configDirPath()
+func getConfigFilePath() (string, error) {
+	dir, err := getConfigDirPath()
 	if err != nil {
 		return "", err
 	}
@@ -25,7 +25,7 @@ func configFilePath() (string, error) {
 }
 
 func getConfig() (*Config, error) {
-	path, err := configDirPath()
+	path, err := getConfigDirPath()
 	if err != nil {
 		return nil, fmt.Errorf("%w", err)
 	}

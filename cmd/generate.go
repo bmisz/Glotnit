@@ -33,7 +33,7 @@ var generateCmd = &cobra.Command{
 		}
 		folderpath := args[0]
 		templateName := args[1]
-		configPath, err := configFilePath()
+		configPath, err := getConfigFilePath()
 		if err != nil {
 			return fmt.Errorf("%w", err)
 		}
@@ -53,13 +53,13 @@ var generateCmd = &cobra.Command{
 			return fmt.Errorf("%w", err)
 		}
 		newTemplate := Template{
-			Name: args[1],
+			Name:        args[1],
 			Description: description,
 			Files: Files{
 				Directories: make(map[string]map[string]string),
 				RootFiles:   make(map[string]string),
 			},
-			InitCmd:     initCmd,
+			InitCmd: initCmd,
 		}
 
 		// Walks through each file in the directory user provided

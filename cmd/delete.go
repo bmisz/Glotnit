@@ -48,7 +48,7 @@ var deleteCmd = &cobra.Command{
 					return fmt.Errorf("%w", err)
 				}
 
-				configPath, err := configFilePath()
+				configPath, err := getConfigFilePath()
 				if err != nil {
 					return fmt.Errorf("%w", err)
 				}
@@ -60,7 +60,7 @@ var deleteCmd = &cobra.Command{
 				return nil
 			}
 		}
-		
+
 		return nil
 
 	},

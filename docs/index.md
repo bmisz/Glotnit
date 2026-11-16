@@ -22,6 +22,6 @@ features:
   - title: Fast
     details: Get started on a project in seconds.
   - title: Uniform
-    details: the run command always does what you expect, regardless of framework or language.
+    details: The run command always does what you expect, regardless of framework or language.
 ---
 

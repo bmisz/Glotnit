@@ -127,6 +127,8 @@ func inferCommand(wd string) (string, error) {
 			packman = "npm"
 		case file == "yarn.lock":
 			packman = "yarn"
+		case file == "bun.lock":
+			packman = "bun"
 		}
 	}
 

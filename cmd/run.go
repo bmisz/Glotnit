@@ -56,7 +56,7 @@ var addCmd = &cobra.Command{
 var printCmd = &cobra.Command{
 	Use:   "print [filename]",
 	Short: "Prints the stored run command. Omit filename for project-wide run command",
-	Args: cobra.MaximumNArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := getConfig()
 		if err != nil {
@@ -102,7 +102,7 @@ func inferCommand() string {
 	return ""
 }
 
-func runFile(cfg *Config, filename string) error {
+func runFile(cfg *Config, filename string, extra []string) error {
 	ext := filename[strings.Index(filename, "."):]
 	command, ok := cfg.ExtensionMap[ext]
 	if !ok {
@@ -110,14 +110,14 @@ func runFile(cfg *Config, filename string) error {
 	}
 	command = strings.ReplaceAll(command, "$fileName", filename)
 
-	err := executeCommand(command)
+	err := executeCommand(command, extra)
 	if err != nil {
 		return err
 	}
 	return nil
 }
 
-func runProject(cfg *Config, wd string) error {
+func runProject(cfg *Config, wd string, extra []string) error {
 	var command string
 	if cfg.RunnerMap == nil {
 		Failure.Println("There is no run command saved for this working directory.\nRun glotnit run add \"command\" to save one.")
@@ -131,7 +131,7 @@ func runProject(cfg *Config, wd string) error {
 	}
 
 	command = cfg.RunnerMap[wd]
-	err := executeCommand(command)
+	err := executeCommand(command, extra)
 	if err != nil {
 		return err
 	}
@@ -145,7 +145,6 @@ var runCmd = &cobra.Command{
 	exist it will try to infer the run command from lock files.
 	If the filename is included as an argument, it will call the extension map in your config.
 	To change the defaults please edit the config.`,
-	Args: cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := getConfig()
 		if err != nil {
@@ -156,14 +155,16 @@ var runCmd = &cobra.Command{
 			return err
 		}
 
-		if len(args) > 0 {
-			if err := runFile(cfg, args[0]); err != nil {
-				return err
-			}
-			return nil
+		positional, extra := args, []string(nil)
+		if dash := cmd.ArgsLenAtDash(); dash != -1 { // returns -1 if double dash is not present
+			positional, extra = args[:dash], args[dash:]
 		}
 
-		if err := runProject(cfg, wd); err != nil {
+		if len(positional) > 0 {
+			return runFile(cfg, positional[0], extra)
+		}
+
+		if err := runProject(cfg, wd, extra); err != nil {
 			return err
 		}
 		return nil

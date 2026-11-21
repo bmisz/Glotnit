@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 )
 
 func getConfigDirPath() (string, error) {
@@ -33,33 +34,33 @@ func getConfig() (*Config, error) {
 	}
 	configFile := filepath.Join(path, "glotnit", "config.json")
 	data, err := os.ReadFile(configFile)
-	extmap := map[string]string {
-		".py": "python $fileName",
-		".js": "node $fileName",
-		".mjs": "node $fileName",
-		".ts": "npx tsx $fileName",
-		".go": "go run $fileName",
-		".rs": "rustc $fileName -o $name && ./$name",
-		".c": "gcc $fileName -o $name && ./$name",
-		".cpp": "g++ $fileName -o $name && ./$name",
-		".java": "java $fileName",
-		".kt": "kotlinc $fileName -include-runtime -d $name.jar && java -jar $name.jar",
-		".cs": "dotnet run $fileName",
-		".rb": "ruby $fileName",
-		".php": "php $fileName",
-		".pl": "perl $fileName",
-		".lua": "lua $fileName",
-		".sh": "bash $fileName",
-		".ps1": "pwsh -File $fileName",
+	extmap := map[string]string{
+		".py":    "python $fileName",
+		".js":    "node $fileName",
+		".mjs":   "node $fileName",
+		".ts":    "npx tsx $fileName",
+		".go":    "go run $fileName",
+		".rs":    "rustc $fileName -o $name && ./$name",
+		".c":     "gcc $fileName -o $name && ./$name",
+		".cpp":   "g++ $fileName -o $name && ./$name",
+		".java":  "java $fileName",
+		".kt":    "kotlinc $fileName -include-runtime -d $name.jar && java -jar $name.jar",
+		".cs":    "dotnet run $fileName",
+		".rb":    "ruby $fileName",
+		".php":   "php $fileName",
+		".pl":    "perl $fileName",
+		".lua":   "lua $fileName",
+		".sh":    "bash $fileName",
+		".ps1":   "pwsh -File $fileName",
 		".swift": "swift $fileName",
-		".dart": "dart run $fileName",
-		".zig": "zig run $fileName",
-		".nim": "nim r $fileName",
-		".jl": "julia $fileName",
-		".r": "Rscript $fileName",
-		".ex": "elixir $fileName",
-		".exs": "elixir $fileName",
-		".hs": "runghc $fileName",
+		".dart":  "dart run $fileName",
+		".zig":   "zig run $fileName",
+		".nim":   "nim r $fileName",
+		".jl":    "julia $fileName",
+		".r":     "Rscript $fileName",
+		".ex":    "elixir $fileName",
+		".exs":   "elixir $fileName",
+		".hs":    "runghc $fileName",
 	}
 	if errors.Is(err, os.ErrNotExist) {
 		defaultConfig := Config{
@@ -67,7 +68,7 @@ func getConfig() (*Config, error) {
 			Settings: Settings{
 				Nix: false,
 			},
-			RunnerMap: make(map[string]string),
+			RunnerMap:    make(map[string]string),
 			ExtensionMap: extmap,
 		}
 		b, err := json.MarshalIndent(defaultConfig, "", "\t")
@@ -102,12 +103,14 @@ func formatFileString(raw string) ([]byte, error) {
 	return []byte(s), nil
 }
 
-func executeCommand(command string) error {
+func executeCommand(command string, extra []string) error {
 	var c *exec.Cmd
 	if runtime.GOOS == "windows" {
-		c = exec.Command("cmd", "/C", command)
+		fullcommand := strings.Join(append([]string{command}, extra...), " ")
+		c = exec.Command("cmd", "/C", fullcommand)
 	} else {
-		c = exec.Command("sh", "-c", command)
+		args := append([]string{"-c", command + ` "$@"`, "sh"}, extra...)
+		c = exec.Command("sh", args...)
 	}
 	c.Stdout = os.Stdout
 	c.Stdin = os.Stdin

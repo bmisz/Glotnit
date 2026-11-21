@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 	"slices"
 
@@ -20,7 +19,7 @@ var deleteCmd = &cobra.Command{
 		name := args[0]
 
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		count := 0
@@ -45,15 +44,15 @@ var deleteCmd = &cobra.Command{
 
 				b, err := json.MarshalIndent(cfg, "", "\t")
 				if err != nil {
-					return fmt.Errorf("%w", err)
+					return err
 				}
 
 				configPath, err := getConfigFilePath()
 				if err != nil {
-					return fmt.Errorf("%w", err)
+					return err
 				}
 				if err := os.WriteFile(configPath, b, 0o644); err != nil {
-					return fmt.Errorf("%w", err)
+					return err
 				}
 
 				Success.Printf("Sucessfully deleted template \"%s\"\n", name)

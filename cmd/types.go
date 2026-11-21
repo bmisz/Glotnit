@@ -28,7 +28,8 @@ type Template struct {
 }
 
 type Config struct {
-	Templates []Template        `json:"templates"`
-	Settings  Settings          `json:"settings"`
-	RunnerMap map[string]string `json:"runner_map"`
+	Templates    []Template        `json:"templates"`
+	Settings     Settings          `json:"settings"`
+	RunnerMap    map[string]string `json:"runner_map"`
+	ExtensionMap map[string]string `json:"extension_map"`
 }

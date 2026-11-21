@@ -16,7 +16,7 @@ import (
 func isDirEmpty(path string) (bool, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return false, fmt.Errorf("%w", err)
+		return false, err
 	}
 
 	defer f.Close()
@@ -39,16 +39,16 @@ func rootFileInit(initTemplate Template, cfg *Config) error {
 
 		fileContents, err := formatFileString(rfileContents)
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		wd, err := os.Getwd()
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		if err := os.WriteFile(filepath.Join(wd, filename), fileContents, 0o644); err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 	}
 	return nil
@@ -58,20 +58,20 @@ func subDirInit(initTemplate Template) error {
 	for dir, file := range initTemplate.Files.Directories {
 		wd, err := os.Getwd()
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 		subdir := filepath.Join(wd, dir)
 		if err := os.MkdirAll(subdir, 0o755); err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 		for filename, rfileContents := range file {
 			fileContents, err := formatFileString(rfileContents)
 			if err != nil {
-				return fmt.Errorf("%w", err)
+				return err
 			}
 
 			if err := os.WriteFile(filepath.Join(subdir, filename), fileContents, 0o644); err != nil {
-				return fmt.Errorf("%w", err)
+				return err
 			}
 		}
 	}
@@ -87,21 +87,21 @@ var initCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := getConfig()
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 		templateName := args[0]
 		var initTemplate Template
 		wd, err := os.Getwd()
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 		noInitCmd, err := cmd.Flags().GetBool("no-init-command")
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 		force, err := cmd.Flags().GetBool("force")
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		for _, template := range cfg.Templates {
@@ -121,11 +121,11 @@ var initCmd = &cobra.Command{
 		}
 
 		if err := rootFileInit(initTemplate, cfg); err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		if err := subDirInit(initTemplate); err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		if noInitCmd || initTemplate.InitCmd == "" {
@@ -136,7 +136,7 @@ var initCmd = &cobra.Command{
 		}
 
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		var c *exec.Cmd

@@ -5,14 +5,16 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 )
 
 func getConfigDirPath() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
-		return "", fmt.Errorf("%w", err)
+		return "", err
 	}
 	return dir, nil
 }
@@ -27,10 +29,38 @@ func getConfigFilePath() (string, error) {
 func getConfig() (*Config, error) {
 	path, err := getConfigDirPath()
 	if err != nil {
-		return nil, fmt.Errorf("%w", err)
+		return nil, err
 	}
 	configFile := filepath.Join(path, "glotnit", "config.json")
 	data, err := os.ReadFile(configFile)
+	extmap := map[string]string {
+		".py": "python $fileName",
+		".js": "node $fileName",
+		".mjs": "node $fileName",
+		".ts": "npx tsx $fileName",
+		".go": "go run $fileName",
+		".rs": "rustc $fileName -o $name && ./$name",
+		".c": "gcc $fileName -o $name && ./$name",
+		".cpp": "g++ $fileName -o $name && ./$name",
+		".java": "java $fileName",
+		".kt": "kotlinc $fileName -include-runtime -d $name.jar && java -jar $name.jar",
+		".cs": "dotnet run $fileName",
+		".rb": "ruby $fileName",
+		".php": "php $fileName",
+		".pl": "perl $fileName",
+		".lua": "lua $fileName",
+		".sh": "bash $fileName",
+		".ps1": "pwsh -File $fileName",
+		".swift": "swift $fileName",
+		".dart": "dart run $fileName",
+		".zig": "zig run $fileName",
+		".nim": "nim r $fileName",
+		".jl": "julia $fileName",
+		".r": "Rscript $fileName",
+		".ex": "elixir $fileName",
+		".exs": "elixir $fileName",
+		".hs": "runghc $fileName",
+	}
 	if errors.Is(err, os.ErrNotExist) {
 		defaultConfig := Config{
 			Templates: []Template{},
@@ -38,6 +68,7 @@ func getConfig() (*Config, error) {
 				Nix: false,
 			},
 			RunnerMap: make(map[string]string),
+			ExtensionMap: extmap,
 		}
 		b, err := json.MarshalIndent(defaultConfig, "", "\t")
 		if err != nil {
@@ -66,7 +97,24 @@ func getConfig() (*Config, error) {
 func formatFileString(raw string) ([]byte, error) {
 	s, err := strconv.Unquote(raw)
 	if err != nil {
-		return nil, fmt.Errorf("%w", err)
+		return nil, err
 	}
 	return []byte(s), nil
+}
+
+func executeCommand(command string) error {
+	var c *exec.Cmd
+	if runtime.GOOS == "windows" {
+		c = exec.Command("cmd", "/C", command)
+	} else {
+		c = exec.Command("sh", "-c", command)
+	}
+	c.Stdout = os.Stdout
+	c.Stdin = os.Stdin
+	c.Stderr = os.Stderr
+
+	if err := c.Run(); err != nil {
+		return fmt.Errorf("%w: From the run command:", err)
+	}
+	return nil
 }

@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"encoding/json"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -29,17 +28,17 @@ var generateCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		initCmd, err := cmd.Flags().GetString("init-command")
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 		folderpath := args[0]
 		templateName := args[1]
 		configPath, err := getConfigFilePath()
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 		cfg, err := getConfig()
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		if templateExists(templateName, cfg) {
@@ -50,7 +49,7 @@ var generateCmd = &cobra.Command{
 
 		description, err := cmd.Flags().GetString("description")
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 		newTemplate := Template{
 			Name:        args[1],
@@ -66,7 +65,7 @@ var generateCmd = &cobra.Command{
 		if folderpath != "blank" {
 			err = filepath.WalkDir(folderpath, func(path string, d fs.DirEntry, err error) error {
 				if err != nil {
-					return fmt.Errorf("%w", err)
+					return err
 				}
 				if d.IsDir() {
 					//No need to keep going or do any login WalkDir auto walks into subdirectories
@@ -75,12 +74,12 @@ var generateCmd = &cobra.Command{
 
 				content, err := os.ReadFile(path)
 				if err != nil {
-					return fmt.Errorf("%w", err)
+					return err
 				}
 
 				rel, err := filepath.Rel(folderpath, path)
 				if err != nil {
-					return fmt.Errorf("%w", err)
+					return err
 				}
 				b, err := json.Marshal(string(content))
 				dir := filepath.ToSlash(filepath.Dir(rel))
@@ -96,13 +95,13 @@ var generateCmd = &cobra.Command{
 			})
 
 			if err != nil {
-				return fmt.Errorf("%w", err)
+				return err
 			}
 		}
 
 		cfg.Templates = append(cfg.Templates, newTemplate)
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		b, err := json.MarshalIndent(cfg, "", "\t")

@@ -1,8 +1,6 @@
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/spf13/cobra"
 )
 
@@ -15,7 +13,7 @@ var listCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := getConfig()
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 		Heading.Println("Stored Templates:")
 		for _, template := range cfg.Templates {
@@ -26,7 +24,7 @@ var listCmd = &cobra.Command{
 		}
 		showSettings, err := cmd.Flags().GetBool("settings")
 		if err != nil {
-			return fmt.Errorf("%w", err)
+			return err
 		}
 
 		if showSettings {

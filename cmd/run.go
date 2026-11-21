@@ -2,10 +2,12 @@ package cmd
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
 
+	"github.com/charmbracelet/huh"
 	"github.com/spf13/cobra"
 )
 
@@ -97,9 +99,76 @@ var printCmd = &cobra.Command{
 	},
 }
 
-func inferCommand() string {
-	// TODO: Implement
-	return ""
+func inferCommand(wd string) (string, error) {
+	/*
+		Right now the inferCommand function only tries to infer for JS/TS frameworks.
+		This is due to the increased complexity as well as the inferer overstepping its bounds
+		on what it thinks the user actually wants to do.
+	*/
+
+	entries, err := os.ReadDir(wd)
+	if err != nil {
+		return "", err
+	}
+
+	var filenames []string
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		filenames = append(filenames, entry.Name())
+	}
+	var packman string
+	for _, file := range filenames {
+		switch {
+		case file == "pnpm-lock.yaml":
+			packman = "pnpm"
+		case file == "package-lock.json":
+			packman = "npm"
+		case file == "yarn.lock":
+			packman = "yarn"
+		}
+	}
+
+	type Package struct {
+		Scripts map[string]string `json:"scripts"`
+	}
+
+	data, err := os.ReadFile("package.json")
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return "", nil
+		}
+	}
+	var p Package
+	if err := json.Unmarshal(data, &p); err != nil {
+		return "", err
+	}
+
+	var command string
+
+	script, ok := p.Scripts["dev"]
+	if !ok {
+		return "", nil
+	}
+
+	command = packman + " " + script
+
+	confirmed := false
+	err = huh.NewConfirm().
+		Title("Confirm inferred command?").
+		Description(command).
+		Value(&confirmed).
+		Run()
+
+	if confirmed == false {
+		err = huh.NewInput().
+			Title("Enter command to be run by 'glotnit run'").
+			Value(&command).
+			Run()
+	}
+
+	return command, nil
 }
 
 func runFile(cfg *Config, filename string, extra []string) error {
@@ -118,24 +187,38 @@ func runFile(cfg *Config, filename string, extra []string) error {
 }
 
 func runProject(cfg *Config, wd string, extra []string) error {
-	var command string
 	if cfg.RunnerMap == nil {
-		Failure.Println("There is no run command saved for this working directory.\nRun glotnit run add \"command\" to save one.")
-		return nil
-	} else if _, ok := cfg.RunnerMap[wd]; ok == false {
-		command = inferCommand()
-		if command == "" {
-			Failure.Println("There is no run command saved for this working directory.\nRun glotnit run add \"command\" to save one.")
-		}
-		return nil
+		cfg.RunnerMap = make(map[string]string)
 	}
 
-	command = cfg.RunnerMap[wd]
-	err := executeCommand(command, extra)
-	if err != nil {
-		return err
+	command, ok := cfg.RunnerMap[wd]
+	if !ok {
+		var err error
+		command, err = inferCommand(wd) // = not :=
+		if err != nil {
+			return fmt.Errorf("problem with inferCommand: %w", err)
+		}
+		if command == "" {
+			Failure.Println("There is no run command saved for this working directory.\nRun glotnit run add \"command\" to save one.")
+			return nil
+		}
+
+		cfg.RunnerMap[wd] = command
+
+		b, err := json.MarshalIndent(cfg, "", "\t")
+		if err != nil {
+			return err
+		}
+		configFilePath, err := getConfigFilePath()
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
+			return err
+		}
 	}
-	return nil
+
+	return executeCommand(command, extra)
 }
 
 var runCmd = &cobra.Command{

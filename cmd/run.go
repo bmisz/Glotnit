@@ -29,6 +29,7 @@ var addCmd = &cobra.Command{
 		command := args[0]
 		if command == "" {
 			Failure.Println("You cannot have an empty run command.")
+			return nil
 		}
 
 		if cfg.RunnerMap == nil {
@@ -77,20 +78,48 @@ var printCmd = &cobra.Command{
 			return nil
 		}
 
-		if cfg.RunnerMap == nil {
-			Failure.Println("There is no run command saved for this working directory.\nRun glotnit run add \"command\" to save one.")
-			return nil
-		}
-
 		wd, err := os.Getwd()
 		if err != nil {
 			return err
 		}
-
 		command, ok := cfg.RunnerMap[wd]
-		if ok == false {
-			Failure.Println("There is no run command saved for this working directory.\nRun glotnit run add \"command\" to save one.")
-			return nil
+
+		if cfg.RunnerMap == nil || !ok || command == "" {
+			cfg.RunnerMap = make(map[string]string)
+
+			confirmed := false
+			err = huh.NewConfirm().
+				Title("No run command stored for this working directory. Add one?").
+				Value(&confirmed).
+				Run()
+			if err != nil {
+				return err
+			}
+
+			if confirmed {
+				err = huh.NewInput().
+					Title("Enter command to be run by 'glotnit run'").
+					Value(&command).
+					Run()
+			}
+			if err != nil {
+				return err
+			}
+
+			cfg.RunnerMap[wd] = command
+			configFilePath, err := getConfigFilePath()
+			if err != nil {
+				return err
+			}
+
+			b, err := json.MarshalIndent(cfg, "", "\t")
+			if err != nil {
+				return err
+			}
+
+			if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
+				return err
+			}
 		}
 
 		Info.Printf("Stored run command: \"%s\"\n", command)
@@ -200,10 +229,6 @@ func runProject(cfg *Config, wd string, extra []string) error {
 		if err != nil {
 			return fmt.Errorf("problem with inferCommand: %w", err)
 		}
-		if command == "" {
-			Failure.Println("There is no run command saved for this working directory.\nRun glotnit run add \"command\" to save one.")
-			return nil
-		}
 
 		cfg.RunnerMap[wd] = command
 
@@ -217,6 +242,43 @@ func runProject(cfg *Config, wd string, extra []string) error {
 		}
 		if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
 			return err
+		}
+	}
+	if command == "" {
+		confirmed := false
+		err := huh.NewConfirm().
+			Title("No run command stored for this working directory. Add one?").
+			Value(&confirmed).
+			Run()
+		if err != nil {
+			return err
+		}
+
+		if confirmed {
+			err = huh.NewInput().
+				Title("Enter command to be run by 'glotnit run'").
+				Value(&command).
+				Run()
+			if err != nil {
+				return err
+			}
+			cfg.RunnerMap[wd] = command
+			configFilePath, err := getConfigFilePath()
+			if err != nil {
+				return err
+			}
+
+			b, err := json.MarshalIndent(cfg, "", "\t")
+			if err != nil {
+				return err
+			}
+
+			if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
+				return err
+			}
+		} else {
+			Failure.Println("There is no run command saved for this working directory.\nRun glotnit run add -h to learn how to add one.")
+			return nil
 		}
 	}
 

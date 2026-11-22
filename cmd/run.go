@@ -203,12 +203,21 @@ func inferCommand(wd string) (string, error) {
 }
 
 func runFile(cfg *Config, filename string, extra []string) error {
+	if !strings.Contains(filename, ".") {
+		return errors.New("filename must include a period. i.e. main.py, main.c, myFile.js...")
+	}
+	if strings.IndexRune(filename, '.') == 0 {
+		return errors.New("filename cannot have a period at index 0.")
+	}
+
 	ext := filename[strings.Index(filename, "."):]
+	nameNoExt := filename[:strings.Index(filename, ".")]
 	command, ok := cfg.ExtensionMap[ext]
 	if !ok {
 		return fmt.Errorf("no run command configured for %q files", ext)
 	}
 	command = strings.ReplaceAll(command, "$fileName", filename)
+	command = strings.ReplaceAll(command, "$name", nameNoExt)
 
 	err := executeCommand(command, extra)
 	if err != nil {
@@ -287,7 +296,7 @@ func runProject(cfg *Config, wd string, extra []string) error {
 
 var runCmd = &cobra.Command{
 	Use:   "run [filename]",
-	Short: "Runs your project",
+	Short: "Runs your project.",
 	Long: `If filename omitted, Will call to your runner map saved in your config.json. If it does not
 	exist it will try to infer the run command from lock files.
 	If the filename is included as an argument, it will call the extension map in your config.

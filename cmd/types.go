@@ -12,7 +12,8 @@ var (
 )
 
 type Settings struct {
-	Nix bool `json:"nix"`
+	Nix                  bool   `json:"nix"`
+	VersionControlSystem string `json:"vcs"`
 }
 
 type Files struct {

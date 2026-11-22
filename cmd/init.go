@@ -4,9 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 
 	"github.com/fatih/color"
@@ -78,11 +76,55 @@ func subDirInit(initTemplate Template) error {
 	return nil
 }
 
+func initVersionControl(vcs string) error {
+	vcs = strings.ToLower(vcs)
+	switch vcs {
+	case "git":
+		if err := executeCommand("git init && git add .", nil); err != nil {
+			return err
+		}
+		return nil
+	case "jj", "jujutsu":
+		if err := executeCommand("jj git init", nil); err != nil {
+			return err
+		}
+		return nil
+	case "hg", "mercurial":
+		if err := executeCommand("hg init && hg add", nil); err != nil {
+			return err
+		}
+		return nil
+	case "none":
+		return nil
+	}
+	Failure.Printf("VCS init failure. VCS: %q, is not allowed in glotnit.\n", vcs)
+
+	return nil
+}
+
+func isVcs(vcs string) bool {
+	vcs = strings.ToLower(vcs)
+	switch vcs {
+	case "git":
+		return true
+	case "jj", "jujutsu":
+		return true
+	case "hg", "mercurial":
+		return true
+	case "none":
+		return true
+	case "": //This case is for when the user omits the --vcs flag and defaults to their settings.
+		return true
+	default:
+		return false
+	}
+}
+
 var initCmd = &cobra.Command{
 	Use:   "init [template]",
 	Short: "Loads a template into current directory.",
 	Long: `Loads a template into current directory.
-	(See [docsurl] for usage examples.`,
+	(See [docsurl] for usage examples)`,
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := getConfig()
@@ -99,9 +141,19 @@ var initCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+
 		force, err := cmd.Flags().GetBool("force")
 		if err != nil {
 			return err
+		}
+
+		vcs, err := cmd.Flags().GetString("vcs")
+		if err != nil {
+			return err
+		}
+		if !isVcs(vcs) {
+			Failure.Printf("Version control system: %q is not supported by Glotnit.\nSupported Version control systems:\n\tGit\n\tJujutsu\n\tMercurial\n\t\"none\"\n", vcs)
+			return nil
 		}
 
 		for _, template := range cfg.Templates {
@@ -111,6 +163,9 @@ var initCmd = &cobra.Command{
 		}
 
 		dirEmpty, err := isDirEmpty(wd)
+		if err != nil {
+			return err
+		}
 
 		if !dirEmpty && force == false {
 			Failure.Println("This directory is not empty!")
@@ -128,6 +183,18 @@ var initCmd = &cobra.Command{
 			return err
 		}
 
+		if err := executeCommand(initTemplate.InitCmd, nil); err != nil {
+			return fmt.Errorf("problem with init command: %w", err)
+		}
+
+		if vcs == "" {
+			vcs = cfg.Settings.VersionControlSystem
+		}
+
+		if err := initVersionControl(vcs); err != nil {
+			return fmt.Errorf("problem with version control system initialization: %w", err)
+		}
+
 		if noInitCmd || initTemplate.InitCmd == "" {
 			Note.Println("Loaded template did not contain an initializer command.")
 			Success.Print("Initialized your template! Thanks for initializing with Glotnit ")
@@ -135,24 +202,6 @@ var initCmd = &cobra.Command{
 			return nil
 		}
 
-		if err != nil {
-			return err
-		}
-
-		var c *exec.Cmd
-		fmt.Println(initTemplate.InitCmd)
-		if runtime.GOOS == "windows" {
-			c = exec.Command("cmd", "/C", initTemplate.InitCmd)
-		} else {
-			c = exec.Command("sh", "-c", initTemplate.InitCmd)
-		}
-		c.Stdout = os.Stdout
-		c.Stdin = os.Stdin
-		c.Stderr = os.Stderr
-
-		if err := c.Run(); err != nil {
-			return fmt.Errorf("%w: May be from the init command:", err)
-		}
 		return nil
 	},
 }
@@ -162,4 +211,5 @@ func init() {
 
 	initCmd.Flags().BoolP("no-init-command", "n", false, "Loads a template without executing the init command.")
 	initCmd.Flags().BoolP("force", "f", false, "(UNPREDICTABLE) forces initialization even if working directory is not empty (USE AT OWN RISK).")
+	initCmd.Flags().String("vcs", "", "Change the version control system or use none.")
 }

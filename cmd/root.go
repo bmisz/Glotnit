@@ -14,9 +14,9 @@ var rootCmd = &cobra.Command{
 	Short: "Initialize any project!",
 	Long: `Glotnit (polyglot initializer) is a template based project initializer.
 It is meant to quickly speed up the process of starting projects,
-as well as to help not need to memorize so many different init
-commands from other programs. Glotnit just wraps those init
-commands for you.
+as well as rid the need to memorize so many different init and run
+commands from other programs. Glotnit just wraps those init commands
+for you.
 
 See usage examples and docs at [docsurl].`,
 	// Uncomment the following line if your bare application

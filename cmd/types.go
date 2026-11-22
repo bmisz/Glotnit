@@ -16,8 +16,8 @@ type Settings struct {
 }
 
 type Files struct {
-	Directories map[string]map[string]string
-	RootFiles   map[string]string
+	Directories map[string]map[string]string `json:"directories"`
+	RootFiles   map[string]string            `json:"root_files"`
 }
 
 type Template struct {

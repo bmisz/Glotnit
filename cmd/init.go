@@ -47,52 +47,8 @@ func initVersionControl(vcs string) error {
 	case "none":
 		return nil
 	}
+
 	Failure.Printf("VCS init failure. VCS: %q, is not allowed in glotnit.\n", vcs)
-
-	return nil
-}
-
-func isVcs(vcs string) bool {
-	vcs = strings.ToLower(vcs)
-	switch vcs {
-	case "git":
-		return true
-	case "jj", "jujutsu":
-		return true
-	case "hg", "mercurial":
-		return true
-	case "none":
-		return true
-	case "": //This case is for when the user omits the --vcs flag and defaults to their settings.
-		return true
-	default:
-		return false
-	}
-}
-
-func initVersionControl(vcs string) error {
-	vcs = strings.ToLower(vcs)
-	switch vcs {
-	case "git":
-		if err := executeCommand("git init && git add .", nil); err != nil {
-			return err
-		}
-		return nil
-	case "jj", "jujutsu":
-		if err := executeCommand("jj git init", nil); err != nil {
-			return err
-		}
-		return nil
-	case "hg", "mercurial":
-		if err := executeCommand("hg init && hg add", nil); err != nil {
-			return err
-		}
-		return nil
-	case "none":
-		return nil
-	}
-	Failure.Printf("VCS init failure. VCS: %q, is not allowed in glotnit.\n", vcs)
-
 	return nil
 }
 
@@ -140,10 +96,13 @@ var initCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-
+		
 		vcs, err := cmd.Flags().GetString("vcs")
 		if err != nil {
 			return err
+		}
+		if vcs == "" {
+			vcs = cfg.Settings.VersionControlSystem
 		}
 		if !isVcs(vcs) {
 			Failure.Printf("Version control system: %q is not supported by Glotnit.\nSupported Version control systems:\n\tGit\n\tJujutsu\n\tMercurial\n\t\"none\"\n", vcs)
@@ -179,25 +138,11 @@ var initCmd = &cobra.Command{
 			return fmt.Errorf("problem with init command: %w", err)
 		}
 
-		if vcs == "" {
-			vcs = cfg.Settings.VersionControlSystem
-		}
 
 		if err := initVersionControl(vcs); err != nil {
 			return fmt.Errorf("problem with version control system initialization: %w", err)
 		}
 
-		if err := executeCommand(initTemplate.InitCmd, nil); err != nil {
-			return fmt.Errorf("problem with init command: %w", err)
-		}
-
-		if vcs == "" {
-			vcs = cfg.Settings.VersionControlSystem
-		}
-
-		if err := initVersionControl(vcs); err != nil {
-			return fmt.Errorf("problem with version control system initialization: %w", err)
-		}
 
 		if noInitCmd || initTemplate.InitCmd == "" {
 			Note.Println("Loaded template did not contain an initializer command.")

@@ -55,7 +55,7 @@ var deleteCmd = &cobra.Command{
 					return err
 				}
 
-				Success.Printf("Sucessfully deleted template \"%s\"\n", name)
+				Success.Printf("Successfully deleted template \"%s\"\n", name)
 				return nil
 			}
 		}

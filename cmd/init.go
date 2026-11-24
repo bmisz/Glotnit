@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
-	"runtime"
 	"strings"
 
 	"github.com/fatih/color"
@@ -148,26 +146,6 @@ var initCmd = &cobra.Command{
 			return nil
 		}
 
-		if err != nil {
-			return err
-		}
-
-		var c *exec.Cmd
-		fmt.Println(initTemplate.InitCmd)
-		if runtime.GOOS == "windows" {
-			c = exec.Command("cmd", "/C", initTemplate.InitCmd)
-		} else {
-			c = exec.Command("sh", "-c", initTemplate.InitCmd)
-		}
-		c.Stdout = os.Stdout
-		c.Stdin = os.Stdin
-		c.Stderr = os.Stderr
-
-		if err := c.Run(); err != nil {
-			return fmt.Errorf("%w: May be from the init command:", err)
-		}
-		Success.Print("Initialized your template! Thanks for initializing with Glotnit ")
-		color.Red("\u2665\n\n")
 		return nil
 	},
 }
@@ -177,4 +155,5 @@ func init() {
 
 	initCmd.Flags().BoolP("no-init-command", "n", false, "Loads a template without executing the init command.")
 	initCmd.Flags().BoolP("force", "f", false, "(UNPREDICTABLE) forces initialization even if working directory is not empty (USE AT OWN RISK).")
+	initCmd.Flags().String("vcs", "", "Change the version control system or use none.")
 }

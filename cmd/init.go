@@ -5,9 +5,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
-	"strings"
 
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
@@ -27,55 +25,6 @@ func isDirEmpty(path string) (bool, error) {
 	}
 
 	return false, nil
-}
-
-func rootFileInit(initTemplate Template, cfg *Config) error {
-	for filename, rfileContents := range initTemplate.Files.RootFiles { //rfileContents stands for raw file contents (since its raw string)
-		containsNix := strings.Contains(filename, "nix")
-		containsFlake := strings.Contains(filename, "flake")
-		if (containsFlake || containsNix) && cfg.Settings.Nix == false {
-			continue
-		}
-
-		fileContents, err := formatFileString(rfileContents)
-		if err != nil {
-			return err
-		}
-
-		wd, err := os.Getwd()
-		if err != nil {
-			return err
-		}
-
-		if err := os.WriteFile(filepath.Join(wd, filename), fileContents, 0o644); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func subDirInit(initTemplate Template) error {
-	for dir, file := range initTemplate.Files.Directories {
-		wd, err := os.Getwd()
-		if err != nil {
-			return err
-		}
-		subdir := filepath.Join(wd, dir)
-		if err := os.MkdirAll(subdir, 0o755); err != nil {
-			return err
-		}
-		for filename, rfileContents := range file {
-			fileContents, err := formatFileString(rfileContents)
-			if err != nil {
-				return err
-			}
-
-			if err := os.WriteFile(filepath.Join(subdir, filename), fileContents, 0o644); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
 }
 
 var initCmd = &cobra.Command{
@@ -120,12 +69,8 @@ var initCmd = &cobra.Command{
 			}
 		}
 
-		if err := rootFileInit(initTemplate, cfg); err != nil {
-			return err
-		}
-
-		if err := subDirInit(initTemplate); err != nil {
-			return err
+		if err := loadTemplate(templateName, wd); err != nil {
+			return fmt.Errorf("error loading template: %w", err)
 		}
 
 		if noInitCmd || initTemplate.InitCmd == "" {
@@ -153,6 +98,8 @@ var initCmd = &cobra.Command{
 		if err := c.Run(); err != nil {
 			return fmt.Errorf("%w: May be from the init command:", err)
 		}
+		Success.Print("Initialized your template! Thanks for initializing with Glotnit ")
+		color.Red("\u2665\n\n")
 		return nil
 	},
 }

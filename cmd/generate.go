@@ -2,9 +2,8 @@ package cmd
 
 import (
 	"encoding/json"
-	"io/fs"
+	"fmt"
 	"os"
-	"path/filepath"
 
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
@@ -63,40 +62,43 @@ var generateCmd = &cobra.Command{
 
 		// Walks through each file in the directory user provided
 		if folderpath != "blank" {
-			err = filepath.WalkDir(folderpath, func(path string, d fs.DirEntry, err error) error {
-				if err != nil {
-					return err
-				}
-				if d.IsDir() {
-					//No need to keep going or do any login WalkDir auto walks into subdirectories
-					return nil
-				}
-
-				content, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-
-				rel, err := filepath.Rel(folderpath, path)
-				if err != nil {
-					return err
-				}
-				b, err := json.Marshal(string(content))
-				dir := filepath.ToSlash(filepath.Dir(rel))
-				if dir == "." {
-					newTemplate.Files.RootFiles[d.Name()] = string(b)
-				} else {
-					if newTemplate.Files.Directories[dir] == nil {
-						newTemplate.Files.Directories[dir] = make(map[string]string)
-					}
-					newTemplate.Files.Directories[dir][d.Name()] = string(b)
-				}
-				return nil
-			})
-
-			if err != nil {
-				return err
+			if err := saveTemplate(templateName, folderpath); err != nil {
+				return fmt.Errorf("problem savingTemplate: %w", err)
 			}
+			// err = filepath.WalkDir(folderpath, func(path string, d fs.DirEntry, err error) error {
+			// 	if err != nil {
+			// 		return err
+			// 	}
+			// 	if d.IsDir() {
+			// 		//No need to keep going or do any login WalkDir auto walks into subdirectories
+			// 		return nil
+			// 	}
+
+			// 	content, err := os.ReadFile(path)
+			// 	if err != nil {
+			// 		return err
+			// 	}
+
+			// 	rel, err := filepath.Rel(folderpath, path)
+			// 	if err != nil {
+			// 		return err
+			// 	}
+			// 	b, err := json.Marshal(string(content))
+			// 	dir := filepath.ToSlash(filepath.Dir(rel))
+			// 	if dir == "." {
+			// 		newTemplate.Files.RootFiles[d.Name()] = string(b)
+			// 	} else {
+			// 		if newTemplate.Files.Directories[dir] == nil {
+			// 			newTemplate.Files.Directories[dir] = make(map[string]string)
+			// 		}
+			// 		newTemplate.Files.Directories[dir][d.Name()] = string(b)
+			// 	}
+			// 	return nil
+			// })
+
+			// if err != nil {
+			// 	return err
+			// }
 		}
 
 		cfg.Templates = append(cfg.Templates, newTemplate)

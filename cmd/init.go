@@ -53,6 +53,8 @@ var initCmd = &cobra.Command{
 			return err
 		}
 
+		// This can be optimized into a hash map instead of a for loop if instead of a list of
+		// template structs I store a map[string]Template where string is the template name.
 		for _, template := range cfg.Templates {
 			if template.Name == templateName {
 				initTemplate = template

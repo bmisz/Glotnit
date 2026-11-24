@@ -13,7 +13,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"strconv"
 	"strings"
 )
 
@@ -106,14 +105,6 @@ func getConfig() (*Config, error) {
 		}
 	}
 	return &cfg, nil
-}
-
-func formatFileString(raw string) ([]byte, error) {
-	s, err := strconv.Unquote(raw)
-	if err != nil {
-		return nil, err
-	}
-	return []byte(s), nil
 }
 
 func executeCommand(command string, extra []string) error {

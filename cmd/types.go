@@ -16,16 +16,10 @@ type Settings struct {
 	VersionControlSystem string `json:"vcs"`
 }
 
-type Files struct {
-	Directories map[string]map[string]string `json:"directories"`
-	RootFiles   map[string]string            `json:"root_files"`
-}
-
 type Template struct {
 	Name        string `json:"name"`
 	Description string `json:"desc"`
 	InitCmd     string `json:"init_cmd"`
-	Files       Files  `json:"files"`
 }
 
 type Config struct {

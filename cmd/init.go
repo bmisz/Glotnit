@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/fatih/color"
@@ -27,53 +26,48 @@ func isDirEmpty(path string) (bool, error) {
 	return false, nil
 }
 
-func rootFileInit(initTemplate Template, cfg *Config) error {
-	for filename, rfileContents := range initTemplate.Files.RootFiles { //rfileContents stands for raw file contents (since its raw string)
-		containsNix := strings.Contains(filename, "nix")
-		containsFlake := strings.Contains(filename, "flake")
-		if (containsFlake || containsNix) && cfg.Settings.Nix == false {
-			continue
-		}
-
-		fileContents, err := formatFileString(rfileContents)
-		if err != nil {
+func initVersionControl(vcs string) error {
+	vcs = strings.ToLower(vcs)
+	switch vcs {
+	case "git":
+		if err := executeCommand("git init && git add .", nil); err != nil {
 			return err
 		}
-
-		wd, err := os.Getwd()
-		if err != nil {
+		return nil
+	case "jj", "jujutsu":
+		if err := executeCommand("jj git init", nil); err != nil {
 			return err
 		}
-
-		if err := os.WriteFile(filepath.Join(wd, filename), fileContents, 0o644); err != nil {
+		return nil
+	case "hg", "mercurial":
+		if err := executeCommand("hg init && hg add", nil); err != nil {
 			return err
 		}
+		return nil
+	case "none":
+		return nil
 	}
+	Failure.Printf("VCS init failure. VCS: %q, is not allowed in glotnit.\n", vcs)
+
 	return nil
 }
 
-func subDirInit(initTemplate Template) error {
-	for dir, file := range initTemplate.Files.Directories {
-		wd, err := os.Getwd()
-		if err != nil {
-			return err
-		}
-		subdir := filepath.Join(wd, dir)
-		if err := os.MkdirAll(subdir, 0o755); err != nil {
-			return err
-		}
-		for filename, rfileContents := range file {
-			fileContents, err := formatFileString(rfileContents)
-			if err != nil {
-				return err
-			}
-
-			if err := os.WriteFile(filepath.Join(subdir, filename), fileContents, 0o644); err != nil {
-				return err
-			}
-		}
+func isVcs(vcs string) bool {
+	vcs = strings.ToLower(vcs)
+	switch vcs {
+	case "git":
+		return true
+	case "jj", "jujutsu":
+		return true
+	case "hg", "mercurial":
+		return true
+	case "none":
+		return true
+	case "": //This case is for when the user omits the --vcs flag and defaults to their settings.
+		return true
+	default:
+		return false
 	}
-	return nil
 }
 
 func initVersionControl(vcs string) error {
@@ -156,6 +150,8 @@ var initCmd = &cobra.Command{
 			return nil
 		}
 
+		// This can be optimized into a hash map instead of a for loop if instead of a list of
+		// template structs I store a map[string]Template where string is the template name.
 		for _, template := range cfg.Templates {
 			if template.Name == templateName {
 				initTemplate = template
@@ -175,12 +171,20 @@ var initCmd = &cobra.Command{
 			}
 		}
 
-		if err := rootFileInit(initTemplate, cfg); err != nil {
-			return err
+		if err := loadTemplate(templateName, wd); err != nil {
+			return fmt.Errorf("error loading template: %w", err)
 		}
 
-		if err := subDirInit(initTemplate); err != nil {
-			return err
+		if err := executeCommand(initTemplate.InitCmd, nil); err != nil {
+			return fmt.Errorf("problem with init command: %w", err)
+		}
+
+		if vcs == "" {
+			vcs = cfg.Settings.VersionControlSystem
+		}
+
+		if err := initVersionControl(vcs); err != nil {
+			return fmt.Errorf("problem with version control system initialization: %w", err)
 		}
 
 		if err := executeCommand(initTemplate.InitCmd, nil); err != nil {

@@ -2,9 +2,8 @@ package cmd
 
 import (
 	"encoding/json"
-	"io/fs"
+	"fmt"
 	"os"
-	"path/filepath"
 
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
@@ -26,10 +25,6 @@ var generateCmd = &cobra.Command{
 (See [docsurl] for usage examples.)`,
 	Args: cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		initCmd, err := cmd.Flags().GetString("init-command")
-		if err != nil {
-			return err
-		}
 		folderpath := args[0]
 		templateName := args[1]
 		configPath, err := getConfigFilePath()
@@ -51,51 +46,20 @@ var generateCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+		initCmd, err := cmd.Flags().GetString("init-command")
+		if err != nil {
+			return err
+		}
 		newTemplate := Template{
 			Name:        args[1],
 			Description: description,
-			Files: Files{
-				Directories: make(map[string]map[string]string),
-				RootFiles:   make(map[string]string),
-			},
-			InitCmd: initCmd,
+			InitCmd:     initCmd,
 		}
 
-		// Walks through each file in the directory user provided
+		// I should just check if folderpath DOES equal blank and end it with a return to avoid this nesting.
 		if folderpath != "blank" {
-			err = filepath.WalkDir(folderpath, func(path string, d fs.DirEntry, err error) error {
-				if err != nil {
-					return err
-				}
-				if d.IsDir() {
-					//No need to keep going or do any login WalkDir auto walks into subdirectories
-					return nil
-				}
-
-				content, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-
-				rel, err := filepath.Rel(folderpath, path)
-				if err != nil {
-					return err
-				}
-				b, err := json.Marshal(string(content))
-				dir := filepath.ToSlash(filepath.Dir(rel))
-				if dir == "." {
-					newTemplate.Files.RootFiles[d.Name()] = string(b)
-				} else {
-					if newTemplate.Files.Directories[dir] == nil {
-						newTemplate.Files.Directories[dir] = make(map[string]string)
-					}
-					newTemplate.Files.Directories[dir][d.Name()] = string(b)
-				}
-				return nil
-			})
-
-			if err != nil {
-				return err
+			if err := saveTemplate(templateName, folderpath); err != nil {
+				return fmt.Errorf("problem savingTemplate: %w", err)
 			}
 		}
 

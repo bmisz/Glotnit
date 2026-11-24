@@ -79,6 +79,7 @@ func getConfig() (*Config, error) {
 			Templates: []Template{},
 			Settings: Settings{
 				Nix: false,
+				VersionControlSystem: "git",
 			},
 			RunnerMap:    make(map[string]string),
 			ExtensionMap: extmap,

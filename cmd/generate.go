@@ -53,10 +53,6 @@ var generateCmd = &cobra.Command{
 		newTemplate := Template{
 			Name:        args[1],
 			Description: description,
-			Files: Files{
-				Directories: make(map[string]map[string]string),
-				RootFiles:   make(map[string]string),
-			},
 			InitCmd: initCmd,
 		}
 

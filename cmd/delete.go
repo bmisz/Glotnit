@@ -3,6 +3,7 @@ package cmd
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"slices"
 
 	"github.com/spf13/cobra"
@@ -28,14 +29,14 @@ var deleteCmd = &cobra.Command{
 				count++
 			}
 		}
-
 		if count > 1 {
-			Failure.Printf("Somehow you have two templates with the name \"%s\". This shouldn't be possible. You may have to check your\nconfig and manually edit it to fix this. :(", name)
+			Failure.Printf("Somehow you have more than one template with the name %q. This shouldn't be possible. You may have to check your\nconfig and manually edit it to fix this. :(", name)
 			return nil
 		}
 
 		if count == 0 {
-			Failure.Printf("Could not find template with name \"%s\" to delete.\n", name)
+			Failure.Printf("Could not find template with name %q to delete.\n", name)
+			return nil
 		}
 
 		for i, template := range cfg.Templates {
@@ -54,12 +55,19 @@ var deleteCmd = &cobra.Command{
 				if err := os.WriteFile(configPath, b, 0o644); err != nil {
 					return err
 				}
-
-				Success.Printf("Successfully deleted template \"%s\"\n", name)
-				return nil
 			}
 		}
 
+		configDirPath, err := getConfigDirPath()
+		if err != nil {
+			return err
+		}
+
+		if err := os.Remove(filepath.Join(configDirPath, "glotnit", "templates", name + ".glot")); err != nil {
+			return err
+		}
+
+		Success.Printf("Successfully deleted template %q\n", name)
 		return nil
 
 	},

@@ -122,7 +122,7 @@ var printCmd = &cobra.Command{
 			}
 		}
 
-		Info.Printf("Stored run command: \"%s\"\n", command)
+		Info.Printf("Stored run command: %q\n", command)
 
 		return nil
 	},

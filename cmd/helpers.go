@@ -42,7 +42,7 @@ func getConfigFilePath() (string, error) {
 func getConfig() (*Config, error) {
 	path, err := getConfigDirPath()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("error getting config directory path: %w", err)
 	}
 	configFile := filepath.Join(path, "glotnit", "config.json")
 	data, err := os.ReadFile(configFile)

@@ -1,3 +1,7 @@
+/*
+This entire file is just helper functions that are called else where in the project.
+No code is executed in this file.
+*/
 package cmd
 
 import (
@@ -39,6 +43,7 @@ func getConfigFilePath() (string, error) {
 	return filepath.Join(dir, "glotnit", "config.json"), nil
 }
 
+// Returns A pointer to the users current config loaded in config.json
 func getConfig() (*Config, error) {
 	path, err := getConfigDirPath()
 	if err != nil {
@@ -108,6 +113,8 @@ func getConfig() (*Config, error) {
 	return &cfg, nil
 }
 
+// Executes a command in the terminal using exec.Cmd.
+// Method of execution is different from windows and unix
 func executeCommand(command string, extra []string) error {
 	var c *exec.Cmd
 	if runtime.GOOS == "windows" {
@@ -128,7 +135,12 @@ func executeCommand(command string, extra []string) error {
 }
 
 // Writes a single file entry into the template.glot file.
-// Structure: [filetype][nameLen uint32][name][size uint64][contents]
+// Structure: 
+// [filetype] (1 byte)
+// [nameLen uint32]
+// [name]
+// [size uint64]
+// [contents]
 func glotWriteFile(contents io.Reader, w io.Writer, name string, filetype byte, size uint64) error {
 	//1 is file 2 is dir
 	if _, err := w.Write([]byte{filetype}); err != nil {
@@ -156,6 +168,9 @@ func glotWriteFile(contents io.Reader, w io.Writer, name string, filetype byte, 
 	return nil
 }
 
+// Writes an entire folder into the template.glot file.
+// [header] (4 bytes magic)(1 byte version)
+// [singlefilestructure] (see comment above glotWriteFile())
 func glotWriteFolder(inputDir string, out io.Writer) error {
 	w := bufio.NewWriter(out)
 
@@ -234,6 +249,7 @@ func saveTemplate(name string, inputDir string) error {
 	return nil
 }
 
+// Loads a template into outputDir reading from ~/.config/glotnit/templates/name.glot or equivalent.
 func loadTemplate(name string, outputDir string) error {
 	configDirPath, err := getConfigDirPath()
 	if err != nil {

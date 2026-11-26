@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -63,8 +64,12 @@ var deleteCmd = &cobra.Command{
 			return err
 		}
 
-		if err := os.Remove(filepath.Join(configDirPath, "glotnit", "templates", name + ".glot")); err != nil {
-			return err
+		if err := os.Remove(filepath.Join(configDirPath, "glotnit", "templates", name+".glot")); err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				Info.Println("No .glot file to remove.")
+			} else {
+				return err
+			}
 		}
 
 		Success.Printf("Successfully deleted template %q\n", name)

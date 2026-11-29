@@ -135,20 +135,21 @@ var initCmd = &cobra.Command{
 			return fmt.Errorf("error loading template: %w", err)
 		}
 
-		if err := executeCommand(initTemplate.InitCmd, nil); err != nil {
-			return fmt.Errorf("problem with init command: %w", err)
+		if noInitCmd == true {
+			Note.Println("No init command for this initialization.")
+		}
+		if !noInitCmd {
+			if err := executeCommand(initTemplate.InitCmd, nil); err != nil{
+				return fmt.Errorf("problem with init command: %w", err)
+			}
 		}
 
 		if err := initVersionControl(vcs); err != nil {
 			return fmt.Errorf("problem with version control system initialization: %w", err)
 		}
 
-		if noInitCmd || initTemplate.InitCmd == "" {
-			Note.Println("Loaded template did not contain an initializer command.")
-			Success.Print("Initialized your template! Thanks for initializing with Glotnit ")
-			color.Red("\u2665\n\n")
-			return nil
-		}
+		Success.Print("Initialized your template! Thanks for initializing with Glotnit ")
+		color.Red("\u2665\n\n")
 
 		return nil
 	},

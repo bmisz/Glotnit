@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 
@@ -14,9 +15,9 @@ func renameGlotfile(oldName string, newName string) error {
 		return err
 	}
 
-	glotFilePath := filepath.Join(configDirPath, "templates", oldName+".glot")
-	newGlotfilePath := filepath.Join(configDirPath, "templates", newName+".glot")
-	err = os.Rename(glotFilePath, newGlotfilePath)
+	oldGlotFilePath := filepath.Join(configDirPath, "glotnit", "templates", oldName+".glot")
+	newGlotfilePath := filepath.Join(configDirPath, "glotnit", "templates", newName+".glot")
+	err = os.Rename(oldGlotFilePath, newGlotfilePath)
 	if err != nil {
 		return err
 	}
@@ -36,9 +37,9 @@ var renameCmd = &cobra.Command{
 
 		oldName := args[0]
 		newName := args[1]
-		for _, template := range cfg.Templates {
-			if template.Name == oldName {
-				template.Name = newName
+		for i := range cfg.Templates {
+			if cfg.Templates[i].Name == oldName {
+				cfg.Templates[i].Name = newName
 
 				if err := writeConfig(cfg); err != nil {
 					return err
@@ -47,6 +48,7 @@ var renameCmd = &cobra.Command{
 				err = renameGlotfile(oldName, newName)
 				if err != nil {
 					if errors.Is(err, os.ErrNotExist) {
+						fmt.Println(err)
 						Failure.Printf("Template %q was found in the config. But the Glotfile for it wasn't found and may\nhave been manually deleted.\n", oldName)
 						Note.Println("See [docsurl] for potential solutions.")
 						return nil
@@ -66,14 +68,4 @@ var renameCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(renameCmd)
-
-	// Here you will define your flags and configuration settings.
-
-	// Cobra supports Persistent Flags which will work for this command
-	// and all subcommands, e.g.:
-	// renameCmd.PersistentFlags().String("foo", "", "A help for foo")
-
-	// Cobra supports local flags which will only run when this command
-	// is called directly, e.g.:
-	// renameCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }

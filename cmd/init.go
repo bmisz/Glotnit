@@ -96,7 +96,7 @@ var initCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		
+
 		vcs, err := cmd.Flags().GetString("vcs")
 		if err != nil {
 			return err
@@ -139,11 +139,9 @@ var initCmd = &cobra.Command{
 			return fmt.Errorf("problem with init command: %w", err)
 		}
 
-
 		if err := initVersionControl(vcs); err != nil {
 			return fmt.Errorf("problem with version control system initialization: %w", err)
 		}
-
 
 		if noInitCmd || initTemplate.InitCmd == "" {
 			Note.Println("Loaded template did not contain an initializer command.")

@@ -63,7 +63,7 @@ var deleteCmd = &cobra.Command{
 			return err
 		}
 
-		if err := os.Remove(filepath.Join(configDirPath, "glotnit", "templates", name + ".glot")); err != nil {
+		if err := os.Remove(filepath.Join(configDirPath, "glotnit", "templates", name+".glot")); err != nil {
 			return err
 		}
 

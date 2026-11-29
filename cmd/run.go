@@ -128,12 +128,10 @@ var printCmd = &cobra.Command{
 	},
 }
 
+//	Right now the inferCommand function only tries to infer for JS/TS frameworks.
+//	This is due to the increased complexity as well as the inferer overstepping its bounds
+//	on what it thinks the user actually wants to do.
 func inferCommand(wd string) (string, error) {
-	/*
-		Right now the inferCommand function only tries to infer for JS/TS frameworks.
-		This is due to the increased complexity as well as the inferer overstepping its bounds
-		on what it thinks the user actually wants to do.
-	*/
 
 	entries, err := os.ReadDir(wd)
 	if err != nil {

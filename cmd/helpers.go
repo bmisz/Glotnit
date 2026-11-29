@@ -83,7 +83,7 @@ func getConfig() (*Config, error) {
 		defaultConfig := Config{
 			Templates: []Template{},
 			Settings: Settings{
-				Nix: false,
+				Nix:                  false,
 				VersionControlSystem: "git",
 			},
 			RunnerMap:    make(map[string]string),
@@ -135,7 +135,7 @@ func executeCommand(command string, extra []string) error {
 }
 
 // Writes a single file entry into the template.glot file.
-// Structure: 
+// Structure:
 // [filetype] (1 byte)
 // [nameLen uint32]
 // [name]
@@ -332,5 +332,22 @@ func loadTemplate(name string, outputDir string) error {
 			return fmt.Errorf("unknown entry type %d", t)
 		}
 	}
+}
 
+func writeConfig(newConfig *Config) error {
+	configFilePath, err  := getConfigFilePath()
+	if err != nil {
+		return err
+	}
+	
+	b, err := json.MarshalIndent(newConfig, "", "\t")
+	if err != nil {
+		return err
+	}
+
+	if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
+		return err
+	}
+
+	return nil
 }

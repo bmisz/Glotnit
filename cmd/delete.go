@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -44,16 +43,7 @@ var deleteCmd = &cobra.Command{
 			if template.Name == name {
 				cfg.Templates = slices.Delete(cfg.Templates, i, i+1)
 
-				b, err := json.MarshalIndent(cfg, "", "\t")
-				if err != nil {
-					return err
-				}
-
-				configPath, err := getConfigFilePath()
-				if err != nil {
-					return err
-				}
-				if err := os.WriteFile(configPath, b, 0o644); err != nil {
+				if err := writeConfig(cfg); err != nil {
 					return err
 				}
 			}

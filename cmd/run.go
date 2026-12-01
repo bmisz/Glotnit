@@ -38,17 +38,7 @@ var addCmd = &cobra.Command{
 
 		cfg.RunnerMap[wd] = command
 
-		b, err := json.MarshalIndent(cfg, "", "\t")
-		if err != nil {
-			return err
-		}
-
-		configFilePath, err := getConfigFilePath()
-		if err != nil {
-			return err
-		}
-
-		if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
+		if err := writeConfig(cfg); err != nil {
 			return err
 		}
 
@@ -107,17 +97,7 @@ var printCmd = &cobra.Command{
 			}
 
 			cfg.RunnerMap[wd] = command
-			configFilePath, err := getConfigFilePath()
-			if err != nil {
-				return err
-			}
-
-			b, err := json.MarshalIndent(cfg, "", "\t")
-			if err != nil {
-				return err
-			}
-
-			if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
+			if err := writeConfig(cfg); err != nil {
 				return err
 			}
 		}
@@ -239,15 +219,7 @@ func runProject(cfg *Config, wd string, extra []string) error {
 
 		cfg.RunnerMap[wd] = command
 
-		b, err := json.MarshalIndent(cfg, "", "\t")
-		if err != nil {
-			return err
-		}
-		configFilePath, err := getConfigFilePath()
-		if err != nil {
-			return err
-		}
-		if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
+		if err := writeConfig(cfg); err != nil {
 			return err
 		}
 	}
@@ -270,17 +242,7 @@ func runProject(cfg *Config, wd string, extra []string) error {
 				return err
 			}
 			cfg.RunnerMap[wd] = command
-			configFilePath, err := getConfigFilePath()
-			if err != nil {
-				return err
-			}
-
-			b, err := json.MarshalIndent(cfg, "", "\t")
-			if err != nil {
-				return err
-			}
-
-			if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
+			if err := writeConfig(cfg); err != nil {
 				return err
 			}
 		} else {

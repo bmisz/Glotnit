@@ -1,9 +1,7 @@
 package cmd
 
 import (
-	"encoding/json"
 	"fmt"
-	"os"
 
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
@@ -26,16 +24,15 @@ var generateCmd = &cobra.Command{
 	Args: cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		folderpath := args[0]
-		templateName := args[1]
-		configPath, err := getConfigFilePath()
-		if err != nil {
-			return err
-		}
 		cfg, err := getConfig()
 		if err != nil {
 			return err
 		}
-
+		if err != nil {
+			return err
+		}
+		
+		templateName := args[1]
 		if templateExists(templateName, cfg) {
 			Note.Println("Template not created.")
 			Failure.Println("A template with this name already exists!")
@@ -68,8 +65,7 @@ var generateCmd = &cobra.Command{
 			return err
 		}
 
-		b, err := json.MarshalIndent(cfg, "", "\t")
-		if err := os.WriteFile(configPath, b, 0o644); err != nil {
+		if err := writeConfig(cfg); err != nil {
 			return err
 		}
 

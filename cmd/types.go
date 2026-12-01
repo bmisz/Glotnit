@@ -1,3 +1,5 @@
+// Types and variables
+
 package cmd
 
 import "github.com/fatih/color"

@@ -270,7 +270,7 @@ func loadTemplate(name string, outputDir string) error {
 	}
 
 	if !bytes.Equal(header[:4], magic) {
-		return errors.New("cannot read file without extension .glot")
+		return errors.New(Failure.Sprint("cannot read file without extension .glot"))
 	}
 
 	if header[4] != version {
@@ -302,7 +302,7 @@ func loadTemplate(name string, outputDir string) error {
 		}
 
 		if !filepath.IsLocal(filepath.FromSlash(name)) {
-			return errors.New("unsafe path: " + name)
+			return errors.New(Failure.Sprintf("unsafe path: %s", name))
 		}
 
 		dest := filepath.Join(outputDir, filepath.FromSlash(name))

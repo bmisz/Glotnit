@@ -64,7 +64,7 @@ var setCmd = &cobra.Command{
 			cfg.Settings.VersionControlSystem = value
 		default:
 			Failure.Printf("There is no setting %q\n", settingToChange)
-			return errors.New("no setting found:\n\tTry vcs, nix")
+			return errors.New(Failure.Sprint("no setting found:\n\tTry vcs, nix"))
 		}
 
 		if err := writeConfig(cfg); err != nil {

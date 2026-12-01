@@ -182,10 +182,10 @@ func inferCommand(wd string) (string, error) {
 
 func runFile(cfg *Config, filename string, extra []string) error {
 	if !strings.Contains(filename, ".") {
-		return errors.New("filename must include a period. i.e. main.py, main.c, myFile.js...")
+		return errors.New(Failure.Sprint("filename must include a period. i.e. main.py, main.c, myFile.js..."))
 	}
 	if strings.IndexRune(filename, '.') == 0 {
-		return errors.New("filename cannot have a period at index 0.")
+		return errors.New(Failure.Sprint("filename cannot have a period at index 0."))
 	}
 
 	ext := filename[strings.Index(filename, "."):]

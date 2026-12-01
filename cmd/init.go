@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -112,9 +113,12 @@ var initCmd = &cobra.Command{
 		// This can be optimized into a hash map instead of a for loop if instead of a list of
 		// template structs I store a map[string]Template where string is the template name.
 		// Also see for loop in delete.go for same fix.
-		for _, template := range cfg.Templates {
+		for i, template := range cfg.Templates {
 			if template.Name == templateName {
 				initTemplate = template
+			}
+			if i+1 == len(cfg.Templates) {
+				return errors.New(Failure.Sprintf("no template by name of %q found in config", templateName))
 			}
 		}
 
@@ -139,7 +143,7 @@ var initCmd = &cobra.Command{
 			Note.Println("No init command for this initialization.")
 		}
 		if !noInitCmd {
-			if err := executeCommand(initTemplate.InitCmd, nil); err != nil{
+			if err := executeCommand(initTemplate.InitCmd, nil); err != nil {
 				return fmt.Errorf("problem with init command: %w", err)
 			}
 		}

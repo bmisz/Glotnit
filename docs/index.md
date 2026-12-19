@@ -4,22 +4,22 @@ layout: home
 
 hero:
   name: "Glotnit"
-  text: "A multi-language templater to scaffold a project in seconds."
-  tagline: My great project tagline
+  text: "A multi-language templater to scaffold your project in seconds."
+  tagline: (Polyglot Initializer)
   actions:
     - theme: brand
-      text: Markdown Examples
-      link: /markdown-examples
+      text: Getting Started
+      link: /getting-started
     - theme: alt
       text: API Examples
       link: /api-examples
 
 features:
-  - title: Feature A
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  - title: Feature B
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  - title: Feature C
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
+  - title: Scaffold Fast
+    details: No more time wasted on typing int main(void) {... Glotnit does it for you!
+  - title: No more memorization
+    details: Never forget which run command does what. `glotnit run` always does what you expect.
+  - title: Customizable
+    details: Glotnit allows you to easily save your own templates to be reused later.
 ---
 

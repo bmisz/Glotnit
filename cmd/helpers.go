@@ -129,7 +129,7 @@ func executeCommand(command string, extra []string) error {
 	c.Stderr = os.Stderr
 
 	if err := c.Run(); err != nil {
-		return fmt.Errorf("%w: From the run command:", err)
+		return fmt.Errorf("%w", err)
 	}
 	return nil
 }
@@ -358,7 +358,9 @@ func loadRepoTemplate(template string) error {
 
 	switch runtime.GOOS {
 	case "linux":
-		executeCommand("curl -L https://github.com/bmisz/Glotnit/tarball/main | tar -xz --wildcards --strip-components=3 '*/templates/"+template+"'", nil)
+		if err := executeCommand("curl -L https://github.com/bmisz/Glotnit/tarball/feature/repo-templates | tar -xz --wildcards --strip-components=3 '*/templates/"+template+"'", nil); err != nil {
+			return err
+		}
 
 	case "darwin":
 		fmt.Println("to be implemented")

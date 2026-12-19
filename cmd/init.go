@@ -1,7 +1,5 @@
 package cmd
 
-
-
 import (
 	"errors"
 	"fmt"
@@ -115,11 +113,12 @@ var initCmd = &cobra.Command{
 		// This can be optimized into a hash map instead of a for loop if instead of a list of
 		// template structs I store a map[string]Template where string is the template name.
 		// Also see for loop in delete.go for same fix.
+		r, err := cmd.Flags().GetBool("repo-templates") // TODO: rename this variable
 		for i, template := range cfg.Templates {
 			if template.Name == templateName {
 				initTemplate = template
 			}
-			if i+1 == len(cfg.Templates) {
+			if i+1 == len(cfg.Templates) && r == false {
 				return errors.New(Failure.Sprintf("no template by name of %q found in config", templateName))
 			}
 		}
@@ -137,8 +136,18 @@ var initCmd = &cobra.Command{
 			}
 		}
 
-		if err := loadTemplate(templateName, wd); err != nil {
-			return fmt.Errorf("error loading template: %w", err)
+		if err != nil {
+			return err
+		}
+
+		if r {
+			if err := loadRepoTemplate(templateName); err != nil {
+				return err
+			}
+		} else {
+			if err := loadTemplate(templateName, wd); err != nil {
+				return fmt.Errorf("error loading template: %w", err)
+			}
 		}
 
 		if noInitCmd == true {
@@ -167,4 +176,5 @@ func init() {
 	initCmd.Flags().BoolP("no-init-command", "n", false, "Loads a template without executing the init command.")
 	initCmd.Flags().BoolP("force", "f", false, "(UNPREDICTABLE) forces initialization even if working directory is not empty (USE AT OWN RISK).")
 	initCmd.Flags().String("vcs", "", "Change the version control system or use none.")
+	initCmd.Flags().BoolP("repo-templates", "r", false, "Uses repo templates.")
 }

@@ -110,16 +110,22 @@ var initCmd = &cobra.Command{
 			return nil
 		}
 
+		if len(cfg.Templates) == 0 {
+			Failure.Println("You have no templates saved. Try 'glotnit generate -h' to get started!")
+		}
+
 		// This can be optimized into a hash map instead of a for loop if instead of a list of
 		// template structs I store a map[string]Template where string is the template name.
 		// Also see for loop in delete.go for same fix.
-		for i, template := range cfg.Templates {
+		found := false
+		for _, template := range cfg.Templates {
 			if template.Name == templateName {
 				initTemplate = template
+				found = true
 			}
-			if i+1 == len(cfg.Templates) {
-				return errors.New(Failure.Sprintf("no template by name of %q found in config", templateName))
-			}
+		}
+		if !found {
+			return errors.New(Failure.Sprintf("no template by name of %q found in config", templateName))
 		}
 
 		dirEmpty, err := isDirEmpty(wd)

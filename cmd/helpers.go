@@ -335,11 +335,11 @@ func loadTemplate(name string, outputDir string) error {
 }
 
 func writeConfig(newConfig *Config) error {
-	configFilePath, err  := getConfigFilePath()
+	configFilePath, err := getConfigFilePath()
 	if err != nil {
 		return err
 	}
-	
+
 	b, err := json.MarshalIndent(newConfig, "", "\t")
 	if err != nil {
 		return err
@@ -348,6 +348,27 @@ func writeConfig(newConfig *Config) error {
 	if err := os.WriteFile(configFilePath, b, 0o644); err != nil {
 		return err
 	}
+
+	return nil
+}
+
+func loadRepoTemplate(template string) error {
+	// This function could be done in a better way using the respective tar, curl, gzip packages,
+	// but this is what I am going to do for now
+
+	switch runtime.GOOS {
+	case "linux":
+		executeCommand("curl -L https://github.com/bmisz/Glotnit/tarball/main | tar -xz --wildcards --strip-components=3 '*/templates/"+template+"'", nil)
+
+	case "darwin":
+		fmt.Println("to be implemented")
+	case "windows":
+		fmt.Println("to be implemented")
+	default:
+		Failure.Printf("Repo templates are not supported on %s\n", runtime.GOOS)
+	}
+
+	// curl -L https://github.com/bmisz/Glotnit/tarball/main | tar -xz --wildcards --strip-components=3 "*/templates/<TEMPLATE>"
 
 	return nil
 }

@@ -13,10 +13,12 @@ export default defineConfig({
 
     sidebar: [
       {
-        text: 'Examples',
+        text: 'Usage',
         items: [
           { text: 'Getting Started', link: '/getting-started' },
-          { text: 'Settings', link: '/settings' }
+          { text: 'Settings', link: '/settings' },
+          { text: 'Generate', link: '/generate' },
+          { text: 'Initializer', link: '/init' }
         ]
       }
     ],

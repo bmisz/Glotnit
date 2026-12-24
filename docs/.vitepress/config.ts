@@ -18,7 +18,8 @@ export default defineConfig({
           { text: 'Getting Started', link: '/getting-started' },
           { text: 'Settings', link: '/settings' },
           { text: 'Generate', link: '/generate' },
-          { text: 'Initializer', link: '/init' }
+          { text: 'Initializer', link: '/init' },
+          { text: 'Runner', link: '/run' }
         ]
       }
     ],
